@@ -1,3 +1,4 @@
+import 'package:ai_care_mate/services/medicine_service.dart';
 import 'package:flutter/material.dart';
 
 class AddMedicinePage extends StatefulWidget {
@@ -57,7 +58,12 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
 
               child: ElevatedButton(
                 onPressed: () {
-                  print(nameController.text);
+                  MedicineService().addMedicine({
+                    "name": nameController.text,
+                    "dosage": dosageController.text,
+                    "time": timeController.text,
+                  });
+                  Navigator.pop(context);
                   print(dosageController.text);
                   print(timeController.text);
                 },

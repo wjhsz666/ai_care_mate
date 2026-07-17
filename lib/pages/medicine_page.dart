@@ -1,30 +1,34 @@
 import 'package:flutter/material.dart';
-import '../models/medicine.dart';
-import 'add_medicine_page.dart';
+import 'package:ai_care_mate/services/medicine_service.dart';
+import 'package:ai_care_mate/pages/add_medicine_page.dart';
 
-class MedicinePage extends StatelessWidget {
-  MedicinePage({super.key});
+class MedicinePage extends StatefulWidget {
+  const MedicinePage({super.key});
 
-  final List<Medicine> medicines = [
-    Medicine(name: "降压药", dosage: "1片", time: "08:00"),
-    Medicine(name: "阿托伐他汀", dosage: "1片", time: "20:00"),
-  ];
+  @override
+  State<MedicinePage> createState() => _MedicinePageState();
+}
+
+class _MedicinePageState extends State<MedicinePage> {
+  final MedicineService medicineService = MedicineService();
 
   @override
   Widget build(BuildContext context) {
+    final medicines = medicineService.getMedicines();
+
     return Scaffold(
       appBar: AppBar(title: const Text("我的药物")),
+
       body: ListView.builder(
         itemCount: medicines.length,
         itemBuilder: (context, index) {
           final medicine = medicines[index];
 
           return Card(
-            margin: const EdgeInsets.all(12),
             child: ListTile(
               leading: const Icon(Icons.medication),
-              title: Text(medicine.name),
-              subtitle: Text("${medicine.time}\n${medicine.dosage}"),
+              title: Text(medicine["name"]),
+              subtitle: Text("${medicine["time"]}\n${medicine["dosage"]}"),
             ),
           );
         },
@@ -33,12 +37,13 @@ class MedicinePage extends StatelessWidget {
       floatingActionButton: FloatingActionButton(
         child: const Icon(Icons.add),
 
-        onPressed: () {
-          Navigator.push(
+        onPressed: () async {
+          await Navigator.push(
             context,
-
             MaterialPageRoute(builder: (_) => const AddMedicinePage()),
           );
+
+          setState(() {});
         },
       ),
     );

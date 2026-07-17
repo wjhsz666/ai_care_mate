@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 import 'pages/main_page.dart';
 import 'theme/app_theme.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await Hive.initFlutter();
+
+  await Hive.openBox('medicines');
+
   runApp(const AICareMateApp());
 }
 
