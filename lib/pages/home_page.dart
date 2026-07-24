@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ai_care_mate/services/notification_service.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -54,7 +55,19 @@ class HomePage extends StatelessWidget {
 
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton(onPressed: null, child: Text("已服药")),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        NotificationService.showNotification(
+                          id: 1,
+
+                          title: "AICareMate",
+
+                          body: "提醒：该服用降压药了",
+                        );
+                      },
+
+                      child: const Text("测试服药提醒"),
+                    ),
                   ),
                 ],
               ),

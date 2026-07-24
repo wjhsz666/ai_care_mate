@@ -1,5 +1,6 @@
-import 'package:ai_care_mate/services/medicine_service.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:ai_care_mate/providers/medicine_provider.dart';
 
 class AddMedicinePage extends StatefulWidget {
   const AddMedicinePage({super.key});
@@ -12,6 +13,7 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController dosageController = TextEditingController();
   final TextEditingController timeController = TextEditingController();
+  bool enableReminder = true;
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +53,18 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
               ),
             ),
 
+            SwitchListTile(
+              title: const Text("开启服药提醒"),
+
+              value: enableReminder,
+
+              onChanged: (value) {
+                setState(() {
+                  enableReminder = value;
+                });
+              },
+            ),
+
             const SizedBox(height: 30),
 
             SizedBox(
@@ -58,14 +72,22 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
 
               child: ElevatedButton(
                 onPressed: () {
-                  MedicineService().addMedicine({
+                  Provider.of<MedicineProvider>(
+                    context,
+                    listen: false,
+                  ).addMedicine({
                     "name": nameController.text,
+
                     "dosage": dosageController.text,
+
                     "time": timeController.text,
+
+                    "repeat": "每天",
+
+                    "enabled": true,
                   });
+
                   Navigator.pop(context);
-                  print(dosageController.text);
-                  print(timeController.text);
                 },
 
                 child: const Text("保存"),
