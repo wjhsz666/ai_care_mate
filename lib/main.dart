@@ -5,6 +5,11 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:ai_care_mate/providers/medicine_provider.dart';
 import 'package:provider/provider.dart';
 import 'services/notification_service.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
+import 'package:ai_care_mate/providers/record_provider.dart';
+import 'utils/navigator_key.dart';
+import 'package:ai_care_mate/providers/health_ai_provider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,6 +17,11 @@ void main() async {
   await Hive.initFlutter();
 
   await Hive.openBox('medicines');
+  await Hive.openBox('records');
+
+  tz.initializeTimeZones();
+
+  tz.setLocalLocation(tz.getLocation('Asia/Shanghai'));
 
   await NotificationService.init();
 
@@ -23,11 +33,20 @@ class AICareMateApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => MedicineProvider(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => MedicineProvider()),
+
+        ChangeNotifierProvider(create: (_) => RecordProvider()),
+
+        ChangeNotifierProvider(
+ create: (_) => HealthAIProvider(),
+),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'AICareMate',
+        navigatorKey: navigatorKey,
         theme: AppTheme.lightTheme,
         home: const MainPage(),
       ),

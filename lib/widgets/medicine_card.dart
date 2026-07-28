@@ -12,7 +12,7 @@ class MedicineCard extends StatelessWidget {
       child: ListTile(
         leading: const Icon(Icons.medication),
         title: Text(medicine.name),
-        subtitle: Text("${medicine.time}\n${medicine.dosage}"),
+        subtitle: Text("${medicine.times}\n${medicine.dosage}"),
       ),
     );
   }

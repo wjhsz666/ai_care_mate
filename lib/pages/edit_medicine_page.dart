@@ -3,8 +3,11 @@ import 'package:provider/provider.dart';
 
 import '../providers/medicine_provider.dart';
 
+import 'package:ai_care_mate/models/medicine.dart';
+
 class EditMedicinePage extends StatefulWidget {
-  final Map medicine;
+  final Medicine medicine;
+
   final int index;
 
   const EditMedicinePage({
@@ -26,11 +29,13 @@ class _EditMedicinePageState extends State<EditMedicinePage> {
   void initState() {
     super.initState();
 
-    nameController = TextEditingController(text: widget.medicine["name"]);
+    nameController = TextEditingController(text: widget.medicine.name);
 
-    dosageController = TextEditingController(text: widget.medicine["dosage"]);
+    dosageController = TextEditingController(text: widget.medicine.dosage);
 
-    timeController = TextEditingController(text: widget.medicine["time"]);
+    timeController = TextEditingController(
+      text: widget.medicine.times.join(","),
+    );
   }
 
   @override
@@ -66,17 +71,28 @@ class _EditMedicinePageState extends State<EditMedicinePage> {
               child: ElevatedButton(
                 child: const Text("保存修改"),
 
-                onPressed: () {
-                  Provider.of<MedicineProvider>(
+                onPressed: () async {
+                  await Provider.of<MedicineProvider>(
                     context,
                     listen: false,
-                  ).updateMedicine(widget.index, {
-                    "name": nameController.text,
+                  ).updateMedicine(
+                    widget.index,
 
-                    "dosage": dosageController.text,
+                    Medicine(
+                      name: nameController.text,
 
-                    "time": timeController.text,
-                  });
+                      dosage: dosageController.text,
+
+                      times: timeController.text
+                          .split(",")
+                          .map((e) => e.trim())
+                          .toList(),
+
+                      // 保留旧ID
+                      // Provider内部会先取消，再生成新的
+                      notificationIds: widget.medicine.notificationIds,
+                    ),
+                  );
 
                   Navigator.pop(context);
                 },

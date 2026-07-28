@@ -12,8 +12,25 @@ class AddMedicinePage extends StatefulWidget {
 class _AddMedicinePageState extends State<AddMedicinePage> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController dosageController = TextEditingController();
-  final TextEditingController timeController = TextEditingController();
+  List<String> times = [];
   bool enableReminder = true;
+
+  Future<void> pickTime() async {
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (picked != null) {
+      final time =
+          "${picked.hour.toString().padLeft(2, '0')}:"
+          "${picked.minute.toString().padLeft(2, '0')}";
+
+      setState(() {
+        times.add(time);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,12 +62,40 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
 
             const SizedBox(height: 20),
 
-            TextField(
-              controller: timeController,
-              decoration: const InputDecoration(
-                labelText: "服药时间",
-                border: OutlineInputBorder(),
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+
+              children: [
+                const Text("服药时间", style: TextStyle(fontSize: 18)),
+
+                const SizedBox(height: 10),
+
+                Wrap(
+                  spacing: 8,
+
+                  children: times.map((time) {
+                    return Chip(
+                      label: Text(time),
+
+                      deleteIcon: const Icon(Icons.close),
+
+                      onDeleted: () {
+                        setState(() {
+                          times.remove(time);
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+
+                TextButton.icon(
+                  icon: const Icon(Icons.add),
+
+                  label: const Text("添加时间"),
+
+                  onPressed: pickTime,
+                ),
+              ],
             ),
 
             SwitchListTile(
@@ -71,8 +116,15 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
               width: double.infinity,
 
               child: ElevatedButton(
-                onPressed: () {
-                  Provider.of<MedicineProvider>(
+                onPressed: () async {
+                  if (times.isEmpty) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(const SnackBar(content: Text("请选择服药时间")));
+
+                    return;
+                  }
+                  await Provider.of<MedicineProvider>(
                     context,
                     listen: false,
                   ).addMedicine({
@@ -80,11 +132,7 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
 
                     "dosage": dosageController.text,
 
-                    "time": timeController.text,
-
-                    "repeat": "每天",
-
-                    "enabled": true,
+                    "times": times,
                   });
 
                   Navigator.pop(context);

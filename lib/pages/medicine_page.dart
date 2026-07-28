@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../providers/medicine_provider.dart';
 import 'add_medicine_page.dart';
 import 'edit_medicine_page.dart';
+import 'package:ai_care_mate/providers/record_provider.dart';
+import 'medicine_detail_page.dart';
 
 class MedicinePage extends StatefulWidget {
   const MedicinePage({super.key});
@@ -38,75 +40,134 @@ class _MedicinePageState extends State<MedicinePage> {
               itemCount: medicines.length,
               itemBuilder: (context, index) {
                 final medicine = medicines[index];
+                print(medicine.runtimeType);
 
                 return Card(
                   margin: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 6,
                   ),
-                  child: ListTile(
-                    leading: const Icon(Icons.medication),
 
-                    title: Text(medicine["name"]),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
 
-                    subtitle: Text(
-                      "${medicine["time"]}\n"
-                      "${medicine["dosage"]}\n"
-                      "${medicine["enabled"] == true ? "🔔提醒开启" : "未开启提醒"}",
-                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
 
-                    onTap: () async {
-                      await Navigator.push(
-                        context,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.medication),
 
-                        MaterialPageRoute(
-                          builder: (_) => EditMedicinePage(
-                            medicine: medicine,
+                            const SizedBox(width: 12),
 
-                            index: index,
-                          ),
-                        ),
-                      );
-                    },
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
+                            Expanded(
+                              child: InkWell(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
 
-                      onPressed: () {
-                        showDialog(
-                          context: context,
+                                    MaterialPageRoute(
+                                      builder: (_) => MedicineDetailPage(
+                                        medicine: medicine,
+                                      ),
+                                    ),
+                                  );
+                                },
 
-                          builder: (context) {
-                            return AlertDialog(
-                              title: const Text("删除药物"),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
 
-                              content: Text("确定删除 ${medicine["name"]} 吗？"),
+                                  children: [
+                                    Text(medicine.name),
 
-                              actions: [
-                                TextButton(
-                                  child: const Text("取消"),
+                                    Text(
+                                      "${medicine.times.join(", ")}\n${medicine.dosage}",
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
 
-                                  onPressed: () {
-                                    Navigator.pop(context);
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.edit,
+                                    color: Colors.blue,
+                                  ),
+
+                                  onPressed: () async {
+                                    await Navigator.push(
+                                      context,
+
+                                      MaterialPageRoute(
+                                        builder: (_) => EditMedicinePage(
+                                          medicine: medicine,
+                                          index: index,
+                                        ),
+                                      ),
+                                    );
+
+                                    // 编辑回来后刷新
+                                    Provider.of<MedicineProvider>(
+                                      context,
+                                      listen: false,
+                                    ).loadMedicines();
                                   },
                                 ),
 
-                                TextButton(
-                                  child: const Text("删除"),
+                                IconButton(
+                                  icon: const Icon(
+                                    Icons.delete,
+                                    color: Colors.red,
+                                  ),
 
-                                  onPressed: () {
-                                    Provider.of<MedicineProvider>(
+                                  onPressed: () async {
+                                    await Provider.of<MedicineProvider>(
                                       context,
                                       listen: false,
                                     ).deleteMedicine(index);
 
-                                    Navigator.pop(context);
+                                    // 这里不要 Navigator.pop()
+                                    // 否则会退出药物页面
                                   },
                                 ),
                               ],
-                            );
-                          },
-                        );
-                      },
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 10),
+
+                        SizedBox(
+                          width: double.infinity,
+
+                          child: ElevatedButton.icon(
+                            icon: const Icon(Icons.check),
+
+                            label: const Text("已服用"),
+
+                            onPressed: () {
+                              Provider.of<RecordProvider>(
+                                context,
+                                listen: false,
+                              ).addRecord({
+                                "name": medicine.name,
+                                "times": medicine.times,
+                                "dosage": medicine.dosage,
+                                "taken": true,
+                                "date": DateTime.now().toString(),
+                              });
+
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text("已记录服药")),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 );
